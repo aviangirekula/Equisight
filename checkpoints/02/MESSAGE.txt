@@ -1,0 +1,1 @@
+2026-08-17 22:37:50  Stage 2 green: OverloadIndex fusion, STUB exclusion verified (liveWeight 2.20), EMA easing exact, CALM->ESCAPE state machine working

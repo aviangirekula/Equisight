@@ -1,0 +1,191 @@
+- !<AssetImportMetadata/e27640c6-87ec-46a0-9b25-105a7ad4c20f>
+  ImportedAssetIds:
+    TypeScriptAsset: !<reference> 94e5c6e4-91af-4c04-b963-d8d94e743d70
+  ImporterName: TypeScriptAssetImporter
+  PrimaryAsset: !<reference> 94e5c6e4-91af-4c04-b963-d8d94e743d70
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    TypeScriptAsset: !<own> 9b9343b8-cd3a-493d-9525-6ea8526db434
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
+- !<TypeScriptAssetData/9b9343b8-cd3a-493d-9525-6ea8526db434>
+  SvgIcon: ""
+  SetupScript:
+    code: ""
+  Description: ""
+  VersionMajor: 0
+  VersionMinor: 0
+  VersionPatch: 0
+  VersionPrerelease: ""
+  ComponentUid: 2a737a83-75b2-4380-a1d1-8eaafc4dcac9
+  ExportUid: 00000000-0000-0000-0000-000000000000
+  PackagePolicy: CanBeUnpacked
+  ScriptInputsHidden:
+    anchorDistance: false
+    anchorEnabled: false
+    anchorMaterial: false
+    anchorObject: false
+    anchorOpacityCalm: false
+    anchorOpacityEscape: false
+    anchorOpacityFlooding: false
+    anchorVerticalOffset: false
+    anchorYawLagSeconds: false
+    attenuationEaseSeconds: false
+    attenuationMaterial: false
+    audioRmsRef: false
+    audioTransientSigma: false
+    calibrateOnFirstRun: false
+    calibrationSeconds: false
+    duckAudio: false
+    escapeDuckSeconds: false
+    escapeDuckVolume: false
+    fixationBreakSpeed: false
+    headAngularVelocityRef: false
+    headJitterRef: false
+    headObject: false
+    hudText: false
+    hysteresis: false
+    manualOverrideEnabled: false
+    manualOverrideValue: false
+    microphone: false
+    resetCalibration: false
+    showHud: false
+    smoothingSeconds: false
+    thresholdElevated: false
+    thresholdEscape: false
+    thresholdFlooding: false
+    volatilityAdaptSeconds: false
+    volatilityMinSamples: false
+    volatilityRecommendMargin: false
+    wAudioRms: false
+    wAudioTransientDensity: false
+    wFixationInstability: false
+    wHandAgitation: false
+    wHeadAngularVelocity: false
+    wHeadJitter: false
+    wOpticalFlow: false
+  ScriptTypesHidden:
+    {}
+  ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
+  DeclarationFile: !<reference> 00000000-0000-0000-0000-000000000000
+  Tags:
+    []
+  Attachments:
+    []
+  DefaultScriptInputs:
+    - headObject: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      microphone: !<reference.AudioComponent> 00000000-0000-0000-0000-000000000000
+      hudText: !<reference.Text> 00000000-0000-0000-0000-000000000000
+      attenuationMaterial: !<reference.Material> 00000000-0000-0000-0000-000000000000
+      anchorObject: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      anchorMaterial: !<reference.Material> 00000000-0000-0000-0000-000000000000
+      duckAudio: !<reference.AudioComponent> 00000000-0000-0000-0000-000000000000
+      showHud: true
+      headAngularVelocityRef: !<float> 3.000000
+      headJitterRef: 1.500000
+      audioRmsRef: 0.250000
+      audioTransientSigma: !<float> 2.000000
+      fixationBreakSpeed: 0.600000
+      wHeadAngularVelocity: 0.800000
+      wHeadJitter: !<float> 1.000000
+      wFixationInstability: 0.400000
+      wAudioRms: 0.700000
+      wAudioTransientDensity: !<float> 1.000000
+      wHandAgitation: 0.500000
+      wOpticalFlow: 0.600000
+      smoothingSeconds: !<float> 2.000000
+      thresholdElevated: 0.300000
+      thresholdFlooding: 0.550000
+      thresholdEscape: 0.800000
+      hysteresis: 0.080000
+      attenuationEaseSeconds: 1.200000
+      manualOverrideEnabled: false
+      manualOverrideValue: !<float> 0.000000
+      anchorEnabled: true
+      anchorDistance: !<float> 400.000000
+      anchorVerticalOffset: !<float> -18.000000
+      anchorYawLagSeconds: 1.100000
+      anchorOpacityCalm: 0.100000
+      anchorOpacityFlooding: 0.550000
+      anchorOpacityEscape: 0.950000
+      volatilityAdaptSeconds: !<float> 12.000000
+      volatilityMinSamples: !<float> 24.000000
+      volatilityRecommendMargin: 0.120000
+      calibrateOnFirstRun: true
+      calibrationSeconds: !<float> 10.000000
+      resetCalibration: false
+      escapeDuckVolume: 0.250000
+      escapeDuckSeconds: 1.500000
+  ScriptTypes:
+    -
+      {}
+  InputLines:
+    - '// @ui {"widget":"group_start", "label":"Wiring"}'
+    - '// @input SceneObject headObject {"hint":"The tracked camera. Head pose is differenced from this object."}'
+    - '// @input Component.AudioComponent microphone {"hint":"AudioComponent whose Audio Track is set to a microphone source."}'
+    - '// @input Component.Text hudText {"hint":"Text component used by the debug HUD."}'
+    - '// @input Asset.Material attenuationMaterial {"hint":"Material on the NSAM_Attenuation post-effect pass. Its baseColor.x carries the OverloadIndex."}'
+    - '// @input SceneObject anchorObject {"hint":"The world-locked horizontal anchor bar object."}'
+    - '// @input Asset.Material anchorMaterial {"hint":"Material on the anchor bar. Its baseColor alpha is driven by NSAM."}'
+    - '// @input Component.AudioComponent duckAudio {"hint":"Optional AudioComponent to duck in ESCAPE. Leave empty if the Lens plays no audio."}'
+    - '// @ui {"widget":"group_end"}'
+    - '// @ui {"widget":"group_start", "label":"Debug"}'
+    - '// @input bool showHud = true {"hint":"Show the live sensor HUD. Turn off for a clean demo capture."}'
+    - '// @ui {"widget":"group_end"}'
+    - '// @ui {"widget":"group_start", "label":"Sensor normalization"}'
+    - '// @input float headAngularVelocityRef = 3 {"hint":"Head rotation speed treated as fully agitated. Confirm against the raw HUD value.", "widget":"slider", "min":0.1, "max":20, "step":0.1}'
+    - '// @input float headJitterRef = 1.5 {"hint":"Std deviation of head speed treated as fully jittery.", "widget":"slider", "min":0.05, "max":10, "step":0.05}'
+    - '// @input float audioRmsRef = 0.25 {"hint":"Microphone RMS treated as fully loud.", "widget":"slider", "min":0.01, "max":1, "step":0.01}'
+    - '// @input float audioTransientSigma = 2 {"hint":"Sigma above the rolling mean for an RMS sample to count as a transient.", "widget":"slider", "min":0.5, "max":5, "step":0.1}'
+    - '// @input float fixationBreakSpeed = 0.6 {"hint":"Head speed above which the head counts as re-orienting rather than fixating.", "widget":"slider", "min":0.05, "max":5, "step":0.05}'
+    - '// @ui {"widget":"group_end"}'
+    - '// @ui {"widget":"group_start", "label":"Fusion weights"}'
+    - '// @input float wHeadAngularVelocity = 0.8 {"hint":"Weight of instantaneous head rotation speed.", "widget":"slider", "min":0, "max":2, "step":0.05}'
+    - '// @input float wHeadJitter = 1 {"hint":"Weight of head-speed variability. Jitter is a stronger overload cue than raw speed.", "widget":"slider", "min":0, "max":2, "step":0.05}'
+    - '// @input float wFixationInstability = 0.4 {"hint":"Weight of the fixation-instability proxy. Kept low: it is the weakest signal we have.", "widget":"slider", "min":0, "max":2, "step":0.05}'
+    - '// @input float wAudioRms = 0.7 {"hint":"Weight of microphone loudness.", "widget":"slider", "min":0, "max":2, "step":0.05}'
+    - '// @input float wAudioTransientDensity = 1 {"hint":"Weight of audio transient density. Sudden onsets matter more than steady loudness.", "widget":"slider", "min":0, "max":2, "step":0.05}'
+    - '// @input float wHandAgitation = 0.5 {"hint":"Weight of hand agitation. STUB in this build, contributes nothing.", "widget":"slider", "min":0, "max":2, "step":0.05}'
+    - '// @input float wOpticalFlow = 0.6 {"hint":"Weight of optical flow. STUB in this build, contributes nothing.", "widget":"slider", "min":0, "max":2, "step":0.05}'
+    - '// @ui {"widget":"group_end"}'
+    - '// @ui {"widget":"group_start", "label":"Fusion dynamics"}'
+    - '// @input float smoothingSeconds = 2 {"hint":"Smoothing time constant in seconds. Larger is calmer and slower to react.", "widget":"slider", "min":0.1, "max":8, "step":0.1}'
+    - '// @input float thresholdElevated = 0.3 {"hint":"Index at which the state becomes ELEVATED.", "widget":"slider", "min":0.05, "max":1, "step":0.01}'
+    - '// @input float thresholdFlooding = 0.55 {"hint":"Index at which the state becomes FLOODING.", "widget":"slider", "min":0.05, "max":1, "step":0.01}'
+    - '// @input float thresholdEscape = 0.8 {"hint":"Index at which the state becomes ESCAPE.", "widget":"slider", "min":0.05, "max":1, "step":0.01}'
+    - '// @input float hysteresis = 0.08 {"hint":"How far below its entry threshold the index must fall to leave a state. Prevents oscillation.", "widget":"slider", "min":0, "max":0.3, "step":0.01}'
+    - '// @input float attenuationEaseSeconds = 1.2 {"hint":"Extra per-frame easing on the visual attenuation, in seconds. Stacks with fusion smoothing so a state change is felt over seconds, never as a cut.", "widget":"slider", "min":0.2, "max":4, "step":0.1}'
+    - '// @ui {"widget":"group_end"}'
+    - '// @ui {"widget":"group_start", "label":"Demo override"}'
+    - '// @input bool manualOverrideEnabled {"hint":"Bypass the sensors and drive the index from the slider below. For demos."}'
+    - '// @input float manualOverrideValue {"hint":"Forced overload index when the override is enabled. Still eased, never cut.", "widget":"slider", "min":0, "max":1, "step":0.01}'
+    - '// @ui {"widget":"group_end"}'
+    - '// @ui {"widget":"group_start", "label":"Anchor line"}'
+    - '// @input bool anchorEnabled = true {"hint":"Show the horizontal vestibular anchor."}'
+    - '// @input float anchorDistance = 400 {"hint":"Distance ahead of the wearer, in scene units.", "widget":"slider", "min":50, "max":1200, "step":10}'
+    - '// @input float anchorVerticalOffset = -18 {"hint":"Height relative to eye level. Slightly below is less intrusive.", "widget":"slider", "min":-120, "max":120, "step":1}'
+    - "// @input float anchorYawLagSeconds = 1.1 {\"hint\":\"Seconds for the anchor's heading to catch up. Higher feels more world-locked.\", \"widget\":\"slider\", \"min\":0.1, \"max\":5, \"step\":0.1}"
+    - '// @input float anchorOpacityCalm = 0.1 {"hint":"Anchor opacity when calm.", "widget":"slider", "min":0, "max":1, "step":0.01}'
+    - '// @input float anchorOpacityFlooding = 0.55 {"hint":"Anchor opacity at full index.", "widget":"slider", "min":0, "max":1, "step":0.01}'
+    - '// @input float anchorOpacityEscape = 0.95 {"hint":"Anchor opacity in ESCAPE. The one thing that gets brighter, not dimmer.", "widget":"slider", "min":0, "max":1, "step":0.01}'
+    - '// @ui {"widget":"group_end"}'
+    - '// @ui {"widget":"group_start", "label":"Volatility map"}'
+    - '// @input float volatilityAdaptSeconds = 12 {"hint":"Per-sector adaptation time constant, in seconds.", "widget":"slider", "min":1, "max":60, "step":1}'
+    - '// @input float volatilityMinSamples = 24 {"hint":"Samples a sector needs before it can be recommended.", "widget":"slider", "min":1, "max":200, "step":1}'
+    - '// @input float volatilityRecommendMargin = 0.12 {"hint":"How much calmer another heading must be before NSAM suggests turning.", "widget":"slider", "min":0, "max":0.5, "step":0.01}'
+    - '// @ui {"widget":"group_end"}'
+    - '// @ui {"widget":"group_start", "label":"Calibration"}'
+    - "// @input bool calibrateOnFirstRun = true {\"hint\":\"Capture this wearer's resting baseline on first run. Their calm is not a universal constant.\"}"
+    - '// @input float calibrationSeconds = 10 {"hint":"Length of the calibration capture window, in seconds.", "widget":"slider", "min":3, "max":60, "step":1}'
+    - '// @input bool resetCalibration {"hint":"Tick to forget the stored profile and recalibrate on the next run."}'
+    - '// @ui {"widget":"group_end"}'
+    - '// @ui {"widget":"group_start", "label":"ESCAPE behaviour"}'
+    - '// @input float escapeDuckVolume = 0.25 {"hint":"Duck the audio component above to this volume multiplier while in ESCAPE.", "widget":"slider", "min":0, "max":1, "step":0.01}'
+    - '// @input float escapeDuckSeconds = 1.5 {"hint":"Seconds over which audio ducks in and out. Never a hard cut.", "widget":"slider", "min":0.2, "max":5, "step":0.1}'
+    - '// @ui {"widget":"group_end"}'

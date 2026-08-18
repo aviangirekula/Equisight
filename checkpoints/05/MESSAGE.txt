@@ -1,0 +1,1 @@
+2026-08-17 23:03:14  Stage 5 green: per-wearer calibration persisted via PersistentStorageSystem (loaded profile verified across reset), ESCAPE audio ducking, anchor brightening

@@ -1,0 +1,47 @@
+CollapsedEntities:
+  type: stringset
+  value:
+    size: 41
+    values:
+      - ""
+      - AiPreviewAgentInspect.lspkg
+      - AiPreviewAgentInspect.lspkg/AABBComputer.ts
+      - AiPreviewAgentInspect.lspkg/AgentInspectScript.ts
+      - AiPreviewAgentInspect.lspkg/AgentMessages.ts
+      - AiPreviewAgentInspect.lspkg/CaptureHandler.ts
+      - AiPreviewAgentInspect.lspkg/ComponentReaderRegistry.ts
+      - AiPreviewAgentInspect.lspkg/OrthoCapture.ts
+      - AiPreviewAgentInspect.lspkg/README.md
+      - AiPreviewAgentInspect.lspkg/RuntimeQueryHandler.ts
+      - AiPreviewAgentInspect.lspkg/SceneHelpers.ts
+      - AiPreviewAgentInspect.lspkg/messaging
+      - AiPreviewAgentInspect.lspkg/messaging/LensMessageBroker.ts
+      - AiPreviewAgentInspect.lspkg/messaging/MessagePublisher.ts
+      - AiPreviewAgentInspect.lspkg/messaging/Messaging.ts
+      - AiPreviewAgentInspect.lspkg/package.native
+      - NSAM
+      - NSAM/AnchorLine.ts
+      - NSAM/Calibration.ts
+      - NSAM/DebugHUD.ts
+      - NSAM/NSAMController.ts
+      - NSAM/NSAMTypes.ts
+      - NSAM/NSAM_Attenuation.mat
+      - NSAM/NSAM_ScreenTexture.screenTexture
+      - NSAM/OverloadIndex.ts
+      - NSAM/SensorBus.ts
+      - NSAM/UV Reference.png
+      - NSAM/VolatilityMap.ts
+      - NSAM/codeNode.graphShader
+      - NSAM_AnchorMat.mat
+      - NSAM_Box.mesh
+      - NSAM_Cyan.mat
+      - NSAM_Green.mat
+      - NSAM_Magenta.mat
+      - NSAM_Orange.mat
+      - NSAM_Red.mat
+      - NSAM_Yellow.mat
+      - Render
+      - SpectaclesInteractionKit.lspkg/package.native
+      - SpectaclesUIKit.lspkg/package.native
+      - unlit.graphShader
+  options: 4

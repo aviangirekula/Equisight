@@ -1,0 +1,25 @@
+CollapsedEntities:
+  type: stringset
+  value:
+    size: 19
+    values:
+      - ""
+      - AiPreviewAgentInspect.lspkg
+      - AiPreviewAgentInspect.lspkg/AABBComputer.ts
+      - AiPreviewAgentInspect.lspkg/AgentInspectScript.ts
+      - AiPreviewAgentInspect.lspkg/AgentMessages.ts
+      - AiPreviewAgentInspect.lspkg/CaptureHandler.ts
+      - AiPreviewAgentInspect.lspkg/ComponentReaderRegistry.ts
+      - AiPreviewAgentInspect.lspkg/OrthoCapture.ts
+      - AiPreviewAgentInspect.lspkg/README.md
+      - AiPreviewAgentInspect.lspkg/RuntimeQueryHandler.ts
+      - AiPreviewAgentInspect.lspkg/SceneHelpers.ts
+      - AiPreviewAgentInspect.lspkg/messaging
+      - AiPreviewAgentInspect.lspkg/messaging/LensMessageBroker.ts
+      - AiPreviewAgentInspect.lspkg/messaging/MessagePublisher.ts
+      - AiPreviewAgentInspect.lspkg/messaging/Messaging.ts
+      - AiPreviewAgentInspect.lspkg/package.native
+      - Render
+      - SpectaclesInteractionKit.lspkg/package.native
+      - SpectaclesUIKit.lspkg/package.native
+  options: 4

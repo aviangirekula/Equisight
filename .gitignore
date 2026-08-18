@@ -1,0 +1,19 @@
+# Lens Studio MCP bearer token and URL. Never commit.
+.lsenv
+
+# Lens Studio auto-generated editor integrations. These embed a local MCP
+# bearer token and regenerate on open. Never commit.
+.cursor/
+.codex/
+**/.vscode/mcp.json
+**/.mcp.json
+
+# Lens Studio build cache. 57 MB of derived artifacts.
+lens/Cache/
+**/Cache/
+*.lock
+.virtual-scene.json
+lens/PluginsUserPreferences/
+
+# macOS
+.DS_Store

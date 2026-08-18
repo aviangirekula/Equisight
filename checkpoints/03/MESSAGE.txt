@@ -1,0 +1,1 @@
+2026-08-17 22:53:16  Stage 3 green: post-effect attenuation pass live (radial blur + desaturation + luminance ceiling), script-driven, foveal centre protected

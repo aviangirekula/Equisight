@@ -1,0 +1,289 @@
+/**
+ * NSAM Controller
+ *
+ * The single ScriptComponent for the whole system. It owns the update loop and
+ * instantiates the plain-TypeScript subsystems (SensorBus, DebugHUD, and in
+ * later stages the fusion and attenuation modules).
+ *
+ * Everything tunable lives here as an @input so the system can be tuned and
+ * demoed from the Inspector without editing code.
+ *
+ * Loop policy: one UpdateEvent. Per-frame work is limited to time accumulation
+ * (later stages add visual easing, which must be per frame to look smooth).
+ * Sensor fusion runs on a 12 Hz accumulator, and the HUD redraws at 4 Hz.
+ */
+
+import { DebugHUD } from "./DebugHUD";
+import { SensorBus, SensorBusConfig } from "./SensorBus";
+import { NSAM_HUD_INTERVAL, NSAM_TICK_INTERVAL } from "./NSAMTypes";
+import { OverloadConfig, OverloadIndex } from "./OverloadIndex";
+
+@component
+export class NSAMController extends BaseScriptComponent {
+  // -- wiring ------------------------------------------------------------
+  @ui.group_start("Wiring")
+  @input
+  @hint("The tracked camera. Head pose is differenced from this object.")
+  @allowUndefined
+  headObject: SceneObject;
+
+  @input
+  @hint("AudioComponent whose Audio Track is set to a microphone source.")
+  @allowUndefined
+  microphone: AudioComponent;
+
+  @input
+  @hint("Text component used by the debug HUD.")
+  @allowUndefined
+  hudText: Text;
+  @ui.group_end
+
+  // -- debug -------------------------------------------------------------
+  @ui.group_start("Debug")
+  @input
+  @hint("Show the live sensor HUD. Turn off for a clean demo capture.")
+  showHud: boolean = true;
+  @ui.group_end
+
+  // -- sensor normalization ----------------------------------------------
+  @ui.group_start("Sensor normalization")
+  @input
+  @hint("Head rotation speed treated as fully agitated. Confirm against the raw HUD value.")
+  @widget(new SliderWidget(0.1, 20, 0.1))
+  headAngularVelocityRef: number = 3.0;
+
+  @input
+  @hint("Std deviation of head speed treated as fully jittery.")
+  @widget(new SliderWidget(0.05, 10, 0.05))
+  headJitterRef: number = 1.5;
+
+  @input
+  @hint("Microphone RMS treated as fully loud.")
+  @widget(new SliderWidget(0.01, 1.0, 0.01))
+  audioRmsRef: number = 0.25;
+
+  @input
+  @hint("Sigma above the rolling mean for an RMS sample to count as a transient.")
+  @widget(new SliderWidget(0.5, 5.0, 0.1))
+  audioTransientSigma: number = 2.0;
+
+  @input
+  @hint("Head speed above which the head counts as re-orienting rather than fixating.")
+  @widget(new SliderWidget(0.05, 5.0, 0.05))
+  fixationBreakSpeed: number = 0.6;
+  @ui.group_end
+
+  // -- fusion weights ----------------------------------------------------
+  @ui.group_start("Fusion weights")
+  @input
+  @hint("Weight of instantaneous head rotation speed.")
+  @widget(new SliderWidget(0, 2, 0.05))
+  wHeadAngularVelocity: number = 0.8;
+
+  @input
+  @hint("Weight of head-speed variability. Jitter is a stronger overload cue than raw speed.")
+  @widget(new SliderWidget(0, 2, 0.05))
+  wHeadJitter: number = 1.0;
+
+  @input
+  @hint("Weight of the fixation-instability proxy. Kept low: it is the weakest signal we have.")
+  @widget(new SliderWidget(0, 2, 0.05))
+  wFixationInstability: number = 0.4;
+
+  @input
+  @hint("Weight of microphone loudness.")
+  @widget(new SliderWidget(0, 2, 0.05))
+  wAudioRms: number = 0.7;
+
+  @input
+  @hint("Weight of audio transient density. Sudden onsets matter more than steady loudness.")
+  @widget(new SliderWidget(0, 2, 0.05))
+  wAudioTransientDensity: number = 1.0;
+
+  @input
+  @hint("Weight of hand agitation. STUB in this build, contributes nothing.")
+  @widget(new SliderWidget(0, 2, 0.05))
+  wHandAgitation: number = 0.5;
+
+  @input
+  @hint("Weight of optical flow. STUB in this build, contributes nothing.")
+  @widget(new SliderWidget(0, 2, 0.05))
+  wOpticalFlow: number = 0.6;
+  @ui.group_end
+
+  // -- fusion dynamics ---------------------------------------------------
+  @ui.group_start("Fusion dynamics")
+  @input
+  @hint("Smoothing time constant in seconds. Larger is calmer and slower to react.")
+  @widget(new SliderWidget(0.1, 8.0, 0.1))
+  smoothingSeconds: number = 2.0;
+
+  @input
+  @hint("Index at which the state becomes ELEVATED.")
+  @widget(new SliderWidget(0.05, 1.0, 0.01))
+  thresholdElevated: number = 0.30;
+
+  @input
+  @hint("Index at which the state becomes FLOODING.")
+  @widget(new SliderWidget(0.05, 1.0, 0.01))
+  thresholdFlooding: number = 0.55;
+
+  @input
+  @hint("Index at which the state becomes ESCAPE.")
+  @widget(new SliderWidget(0.05, 1.0, 0.01))
+  thresholdEscape: number = 0.80;
+
+  @input
+  @hint("How far below its entry threshold the index must fall to leave a state. Prevents oscillation.")
+  @widget(new SliderWidget(0.0, 0.3, 0.01))
+  hysteresis: number = 0.08;
+  @ui.group_end
+
+  // -- demo override -----------------------------------------------------
+  @ui.group_start("Demo override")
+  @input
+  @hint("Bypass the sensors and drive the index from the slider below. For demos.")
+  manualOverrideEnabled: boolean = false;
+
+  @input
+  @hint("Forced overload index when the override is enabled. Still eased, never cut.")
+  @widget(new SliderWidget(0, 1, 0.01))
+  manualOverrideValue: number = 0.0;
+  @ui.group_end
+
+  // -- internals ---------------------------------------------------------
+  private bus: SensorBus | null = null;
+  private overload: OverloadIndex | null = null;
+  private hud: DebugHUD | null = null;
+  private tickAccum = 0;
+  private hudAccum = 0;
+  private elapsed = 0;
+
+  onAwake(): void {
+    const cfg: SensorBusConfig = {
+      headAngularVelocityRef: this.headAngularVelocityRef,
+      headJitterRef: this.headJitterRef,
+      audioRmsRef: this.audioRmsRef,
+      audioTransientSigma: this.audioTransientSigma,
+      fixationBreakSpeed: this.fixationBreakSpeed,
+    };
+
+    // Fall back to this component's own object if no head object was wired, so
+    // the Lens still runs and the HUD still tells the truth about what it got.
+    const head = this.headObject ? this.headObject : this.getSceneObject();
+
+    this.bus = new SensorBus(head, this.microphone ? this.microphone : null, cfg);
+    this.overload = new OverloadIndex(this.buildOverloadConfig());
+    this.hud = new DebugHUD(this.hudText ? this.hudText : null);
+    this.hud.setVisible(this.showHud);
+
+    this.createEvent("UpdateEvent").bind(() => this.onUpdate());
+    this.createEvent("OnDestroyEvent").bind(() => this.onDestroyed());
+
+    print("[NSAM] controller awake. head=" + (this.headObject ? "wired" : "fallback")
+      + " mic=" + (this.microphone ? "wired" : "none")
+      + " hud=" + (this.hudText ? "wired" : "none"));
+  }
+
+  private onUpdate(): void {
+    const dt = getDeltaTime();
+    this.elapsed += dt;
+
+    // Keep the live config in sync so Inspector sliders take effect while the
+    // preview is running. This is a handful of number copies, not a rebuild.
+    this.syncConfig();
+
+    this.tickAccum += dt;
+    if (this.tickAccum >= NSAM_TICK_INTERVAL) {
+      this.tickAccum -= NSAM_TICK_INTERVAL;
+      // Guard against a long frame turning into a burst of catch-up ticks.
+      if (this.tickAccum > NSAM_TICK_INTERVAL) this.tickAccum = 0;
+      if (this.bus) this.bus.tick(this.elapsed);
+      if (this.bus && this.overload) {
+        this.overload.update(this.bus.snapshot, NSAM_TICK_INTERVAL);
+      }
+    }
+
+    this.hudAccum += dt;
+    if (this.hudAccum >= NSAM_HUD_INTERVAL) {
+      this.hudAccum = 0;
+      if (this.hud) {
+        if (this.hud.isVisible() !== this.showHud) this.hud.setVisible(this.showHud);
+        if (this.bus) this.hud.render(this.bus.snapshot, this.overloadSummary());
+      }
+    }
+  }
+
+  private syncConfig(): void {
+    if (!this.bus) return;
+    const c = (this.bus as any).cfg as SensorBusConfig;
+    if (!c) return;
+    c.headAngularVelocityRef = this.headAngularVelocityRef;
+    c.headJitterRef = this.headJitterRef;
+    c.audioRmsRef = this.audioRmsRef;
+    c.audioTransientSigma = this.audioTransientSigma;
+    c.fixationBreakSpeed = this.fixationBreakSpeed;
+
+    if (this.overload) {
+      const oc = (this.overload as any).cfg as OverloadConfig;
+      if (oc) {
+        oc.wHeadAngularVelocity = this.wHeadAngularVelocity;
+        oc.wHeadJitter = this.wHeadJitter;
+        oc.wFixationInstability = this.wFixationInstability;
+        oc.wAudioRms = this.wAudioRms;
+        oc.wAudioTransientDensity = this.wAudioTransientDensity;
+        oc.wHandAgitation = this.wHandAgitation;
+        oc.wOpticalFlow = this.wOpticalFlow;
+        oc.smoothingSeconds = this.smoothingSeconds;
+        oc.thresholdElevated = this.thresholdElevated;
+        oc.thresholdFlooding = this.thresholdFlooding;
+        oc.thresholdEscape = this.thresholdEscape;
+        oc.hysteresis = this.hysteresis;
+        oc.manualOverrideEnabled = this.manualOverrideEnabled;
+        oc.manualOverrideValue = this.manualOverrideValue;
+      }
+    }
+  }
+
+  private buildOverloadConfig(): OverloadConfig {
+    return {
+      wHeadAngularVelocity: this.wHeadAngularVelocity,
+      wHeadJitter: this.wHeadJitter,
+      wFixationInstability: this.wFixationInstability,
+      wAudioRms: this.wAudioRms,
+      wAudioTransientDensity: this.wAudioTransientDensity,
+      wHandAgitation: this.wHandAgitation,
+      wOpticalFlow: this.wOpticalFlow,
+      smoothingSeconds: this.smoothingSeconds,
+      thresholdElevated: this.thresholdElevated,
+      thresholdFlooding: this.thresholdFlooding,
+      thresholdEscape: this.thresholdEscape,
+      hysteresis: this.hysteresis,
+      manualOverrideEnabled: this.manualOverrideEnabled,
+      manualOverrideValue: this.manualOverrideValue,
+    };
+  }
+
+  /** Two extra HUD lines: the fused index and the state. */
+  private overloadSummary(): string {
+    const o = this.overload;
+    if (!o) return "";
+    let s = "index      " + this.barOf(o.value) + " " + o.value.toFixed(2)
+      + "  raw " + o.rawValue.toFixed(2) + (o.overridden ? "  OVERRIDE" : "") + "\n";
+    s += "STATE      " + o.stateName() + "   liveWeight " + o.liveWeight.toFixed(2) + "\n";
+    return s;
+  }
+
+  private barOf(v: number): string {
+    let n = Math.round(v * 10);
+    if (n < 0) n = 0;
+    if (n > 10) n = 10;
+    let out = "[";
+    for (let i = 0; i < 10; i++) out += i < n ? "#" : ".";
+    return out + "]";
+  }
+
+  private onDestroyed(): void {
+    if (this.bus) this.bus.stop();
+  }
+}

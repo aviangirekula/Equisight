@@ -1,0 +1,16 @@
+- !<AssetImportMetadata/055779fa-fa3d-4bff-8b76-23faa9467564>
+  ImportedAssetIds:
+    Texture: !<reference> 00e6be38-8edb-4e7e-aaf0-6537563b8aac
+  ImporterName: ScreenTextureImporter
+  PrimaryAsset: !<reference> 00e6be38-8edb-4e7e-aaf0-6537563b8aac
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    {}
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000

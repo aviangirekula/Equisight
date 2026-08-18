@@ -1,0 +1,1 @@
+2026-08-17 22:33:13  Stage 1 green: SensorBus live (head PROXY channels responding, 11.8Hz), debug HUD rendering, mic component wired awaiting manual asset

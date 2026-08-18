@@ -1,0 +1,75 @@
+- !<AssetImportMetadata/e27640c6-87ec-46a0-9b25-105a7ad4c20f>
+  ImportedAssetIds:
+    TypeScriptAsset: !<reference> 94e5c6e4-91af-4c04-b963-d8d94e743d70
+  ImporterName: TypeScriptAssetImporter
+  PrimaryAsset: !<reference> 94e5c6e4-91af-4c04-b963-d8d94e743d70
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    TypeScriptAsset: !<own> 9b9343b8-cd3a-493d-9525-6ea8526db434
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
+- !<TypeScriptAssetData/9b9343b8-cd3a-493d-9525-6ea8526db434>
+  SvgIcon: ""
+  SetupScript:
+    code: ""
+  Description: ""
+  VersionMajor: 0
+  VersionMinor: 0
+  VersionPatch: 0
+  VersionPrerelease: ""
+  ComponentUid: 2a737a83-75b2-4380-a1d1-8eaafc4dcac9
+  ExportUid: 00000000-0000-0000-0000-000000000000
+  PackagePolicy: CanBeUnpacked
+  ScriptInputsHidden:
+    audioRmsRef: false
+    audioTransientSigma: false
+    fixationBreakSpeed: false
+    headAngularVelocityRef: false
+    headJitterRef: false
+    headObject: false
+    hudText: false
+    microphone: false
+    showHud: false
+  ScriptTypesHidden:
+    {}
+  ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
+  DeclarationFile: !<reference> 00000000-0000-0000-0000-000000000000
+  Tags:
+    []
+  Attachments:
+    []
+  DefaultScriptInputs:
+    - headObject: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      microphone: !<reference.AudioComponent> 00000000-0000-0000-0000-000000000000
+      hudText: !<reference.Text> 00000000-0000-0000-0000-000000000000
+      showHud: true
+      headAngularVelocityRef: !<float> 3.000000
+      headJitterRef: 1.500000
+      audioRmsRef: 0.250000
+      audioTransientSigma: !<float> 2.000000
+      fixationBreakSpeed: 0.600000
+  ScriptTypes:
+    -
+      {}
+  InputLines:
+    - '// @ui {"widget":"group_start", "label":"Wiring"}'
+    - '// @input SceneObject headObject {"hint":"The tracked camera. Head pose is differenced from this object."}'
+    - '// @input Component.AudioComponent microphone {"hint":"AudioComponent whose Audio Track is set to a microphone source."}'
+    - '// @input Component.Text hudText {"hint":"Text component used by the debug HUD."}'
+    - '// @ui {"widget":"group_end"}'
+    - '// @ui {"widget":"group_start", "label":"Debug"}'
+    - '// @input bool showHud = true {"hint":"Show the live sensor HUD. Turn off for a clean demo capture."}'
+    - '// @ui {"widget":"group_end"}'
+    - '// @ui {"widget":"group_start", "label":"Sensor normalization"}'
+    - '// @input float headAngularVelocityRef = 3 {"hint":"Head rotation speed treated as fully agitated. Confirm against the raw HUD value.", "widget":"slider", "min":0.1, "max":20, "step":0.1}'
+    - '// @input float headJitterRef = 1.5 {"hint":"Std deviation of head speed treated as fully jittery.", "widget":"slider", "min":0.05, "max":10, "step":0.05}'
+    - '// @input float audioRmsRef = 0.25 {"hint":"Microphone RMS treated as fully loud.", "widget":"slider", "min":0.01, "max":1, "step":0.01}'
+    - '// @input float audioTransientSigma = 2 {"hint":"Sigma above the rolling mean for an RMS sample to count as a transient.", "widget":"slider", "min":0.5, "max":5, "step":0.1}'
+    - '// @input float fixationBreakSpeed = 0.6 {"hint":"Head speed above which the head counts as re-orienting rather than fixating.", "widget":"slider", "min":0.05, "max":5, "step":0.05}'
+    - '// @ui {"widget":"group_end"}'

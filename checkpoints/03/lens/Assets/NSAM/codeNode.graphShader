@@ -1,0 +1,283 @@
+SchemaVersion: 1
+Nodes:
+  ChildNodes:
+    Node0:
+      DependencyIndex: 0
+      LevelID: 2
+      NodeCount: 0
+      NodeType: 1
+      Ports:
+        DepthMap:
+          Variable: false
+        ExtraOutputs:
+          Variable: false
+        Group:
+          String: ""
+        PixelSize:
+          IOType: 1
+          Variable: [0.0, 0.0]
+        ScriptName:
+          String: baseTex
+        SortIndex:
+          Variable: 0
+        Texture:
+          ClassType2: TEXTURE_OBJECT_2D
+          IOType: 1
+        TextureSize:
+          IOType: 1
+          Variable: [0.0, 0.0]
+        Title:
+          String: Base Tex
+        Tooltip:
+          String: ""
+      PositionX: -380
+      PositionY: 54
+      TemplateID: nodes_inputs_parameters_texture2d_object
+      TemplateVersionMinor: 1
+      Title1: Texture 2D Object Parameter
+      Title2: Base Tex
+    Node1:
+      DependencyIndex: 1
+      LevelID: 1
+      NodeCount: 0
+      NodeType: 1
+      Ports:
+        Channels:
+          ItemIndex: 1
+          ItemList: "xyzw : rgba : xyz : rgb : xy : x"
+        Default:
+          Variable: [1.0, 1.0, 1.0, 1.0]
+        EnableMax:
+          Variable: false
+        EnableMin:
+          Variable: false
+        Group:
+          String: ""
+        Max:
+          Variable: 1.0
+        Min:
+          Variable: 0.0
+        Output:
+          IOType: 1
+          Variable: [0.0, 0.0, 0.0, 0.0]
+        ScriptName:
+          String: baseColor
+        SortIndex:
+          Variable: 1
+        Step:
+          Variable: 0.009999999776482582
+        Title:
+          String: Base Color
+        Tooltip:
+          String: ""
+      PositionX: -313
+      PositionY: 176
+      TemplateID: nodes_inputs_parameters_float
+      Title1: Float Parameter
+      Title2: Base Color
+    Node2:
+      DependencyIndex: 2
+      LevelID: 0
+      NodeCount: 0
+      NodeType: 1
+      Ports:
+        Code:
+          ClassType1: TEXT
+          String: |-
+            input_texture_2d baseTexture;
+            input_vec4 colorInput1;
+            output_vec4 result;
+
+            // NSAM spatial-frequency attenuation.
+            //
+            // PROXY: stands in for polarized liquid-crystal lens attenuation. No hardware
+            // dimming API exists on this platform, so this attenuates the render target
+            // instead. Swap this whole pass when per-region optical dimming is exposed.
+            // See PROXIES.md P3 for what this can and cannot reproduce.
+            //
+            // colorInput1.x carries the OverloadIndex, 0..1, already smoothed and eased by
+            // the script side. This shader does no temporal work of its own.
+
+            // SAFETY CONSTANTS. These are deliberately hard-coded rather than exposed as
+            // tunable inputs, because they are the constraints that keep the device from
+            // becoming the hazard.
+            //
+            // FOVEAL_RADIUS: the central cone is never touched. A wearer must always be
+            //   able to see an obstacle, a kerb, or a person directly ahead of them.
+            // MAX_ATTEN: total attenuation is ceilinged well below full occlusion. Someone
+            //   in an escape state needs to be able to walk out of the space. A device that
+            //   blinds a person mid-panic is more dangerous than the environment it filters.
+            const float FOVEAL_RADIUS = 0.26;
+            const float FEATHER       = 0.34;
+            const float MAX_ATTEN     = 0.80;
+
+            const float BLUR_MAX      = 0.0055;
+            const float SAT_FLOOR     = 0.30;
+            const float LUM_CEIL      = 0.55;
+            const float VEIL_FLOOR    = 0.72;
+
+            void main()
+            {
+                vec2 uv = system.getScreenUVCoord();
+                float idx = clamp(colorInput1.x, 0.0, 1.0);
+
+                // Radial peripheral mask. 0 inside the fovea, ramping to 1 at the edges.
+                vec2 d = uv - vec2(0.5, 0.5);
+                float r = length(d) * 2.0;
+                float periph = smoothstep(FOVEAL_RADIUS, FOVEAL_RADIUS + FEATHER, r);
+
+                float a = periph * idx * MAX_ATTEN;
+
+                // High-spatial-frequency suppression: 9-tap blur whose radius scales with
+                // attenuation. Unconditional rather than branched: at a = 0 every tap lands
+                // on the same texel, so this is an identity, and a branch around texture
+                // sampling costs more than it saves while risking derivative artefacts.
+                float br = BLUR_MAX * a;
+                vec4 s  = baseTexture.sample(uv)                        * 0.2042;
+                s += baseTexture.sample(uv + vec2( br, 0.0))            * 0.1240;
+                s += baseTexture.sample(uv + vec2(-br, 0.0))            * 0.1240;
+                s += baseTexture.sample(uv + vec2(0.0,  br))            * 0.1240;
+                s += baseTexture.sample(uv + vec2(0.0, -br))            * 0.1240;
+                s += baseTexture.sample(uv + vec2( br,  br))            * 0.0749;
+                s += baseTexture.sample(uv + vec2(-br,  br))            * 0.0749;
+                s += baseTexture.sample(uv + vec2( br, -br))            * 0.0749;
+                s += baseTexture.sample(uv + vec2(-br, -br))            * 0.0749;
+
+                vec3 col = s.rgb;
+
+                // Saturation falloff. Colour salience is a large part of what makes dense
+                // signage and advertising exhausting, and it is cheaper to remove than
+                // detail is.
+                float lum = dot(col, vec3(0.2126, 0.7152, 0.0722));
+                col = mix(col, vec3(lum, lum, lum), a * (1.0 - SAT_FLOOR));
+
+                // Luminance ceiling, then a mild overall veil. Clamping highlights matters
+                // more than dimming averages: it is the specular glare and the flashing
+                // sign that drive the response, not the mean brightness of the room.
+                float ceilv = mix(1.0, LUM_CEIL, a);
+                col = min(col, vec3(ceilv, ceilv, ceilv));
+                col *= mix(1.0, VEIL_FLOOR, a);
+
+                result = vec4(col, s.a);
+            }
+        CustomCodeNodeAsset:
+          ClassType1: REFUID
+          String: ""
+        Description:
+          ClassType1: TEXT
+          String: ""
+        Examples:
+          ItemIndex: 0
+          ItemList: "Custom : Input/Output/Global Types : Extra Functions : Procedural Execution : Lighting Loop : System Built-In Values/Functions"
+        ID:
+          Variable: 0
+        Locked:
+          Variable: false
+        Stage:
+          ItemIndex: 1
+          ItemList: "Vertex : Pixel"
+        Title:
+          String: Custom Code
+        UseExternalFile:
+          Variable: false
+        baseTexture:
+          ClassType2: TEXTURE_OBJECT_2D
+          Connection0:
+            NodeLevelID: 2
+            PortID: Texture
+        colorInput1:
+          Connection0:
+            NodeLevelID: 1
+            PortID: Output
+          Variable: [0.0, 0.0, 0.0, 0.0]
+        ngs_Height:
+          Variable: 400
+        ngs_Version:
+          String: 0.1.0
+        result:
+          IOType: 1
+          Variable: [0.0, 0.0, 0.0, 0.0]
+      PositionX: -59
+      PositionY: 91
+      TemplateID: node_util_custom
+      TemplateVersionMinor: 2
+      Title1: Custom Code
+    Node3:
+      CommentSizeX: 0
+      CommentSizeY: 0
+      DependencyIndex: 3
+      LevelID: 4
+      NodeCount: 0
+      NodeType: 1
+      Ports:
+        Depth:
+          Variable: 1.0
+        DepthMode:
+          ItemIndex: 0
+          ItemList: "Non-Linear - Normalized [0 to 1] : Linear - Normalized [-1 to 1] : View Space - Non-Normalized [-near to -far]"
+        DontFreezeSpec:
+          Variable: false
+        FinalColor:
+          ClassType1: COLOR
+          Connection0:
+            NodeLevelID: 0
+            PortID: result
+          Variable: [1.0, 1.0, 1.0, 1.0]
+        FinalColor1:
+          ClassType1: COLOR
+          Variable: [1.0, 1.0, 1.0, 1.0]
+        FinalColor2:
+          ClassType1: COLOR
+          Variable: [1.0, 1.0, 1.0, 1.0]
+        FinalColor3:
+          ClassType1: COLOR
+          Variable: [1.0, 1.0, 1.0, 1.0]
+        GSplatPointSize:
+          Variable: 0.0
+        GSplatRotation:
+          Variable: [0.0, 0.0, 0.0, 1.0]
+        GSplatScale:
+          Variable: [0.0, 0.0, 0.0]
+        Motion Vector Pass:
+          ItemIndex: 0
+          ItemList: "Write Velocity and Depth : Discard Velocity but Write Depth : Discard Velocity and Depth"
+        Negative:
+          Variable: false
+        PrevWorldPosition:
+          Variable: [0.0, 0.0, 0.0]
+        RayDirection:
+          Variable: [0.0, 1.0, 0.0]
+        RayOrigin:
+          Variable: [0.0, 0.0, 0.0]
+        ShowPrevPos:
+          Variable: false
+        Targets:
+          ItemIndex: 0
+          ItemList: "1 : 2 : 3 : 4"
+        Type:
+          ItemIndex: 1
+          ItemList: "3D : Post Effect : Hair : Gaussian Splatting"
+        WorldNormal:
+          Variable: [0.0, 1.0, 0.0]
+        WorldPosition:
+          Variable: [0.0, 0.0, 0.0]
+        WorldTangent:
+          Variable: [0.0, 0.0, 1.0]
+        WriteDepth:
+          Variable: false
+      PositionX: 220
+      PositionY: 90
+      TemplateID: nodes_main_graph
+      Title1: Shader
+      Title2: 3D
+  IsSubGraph0: true
+  IsSubGraph1: true
+  IsSubGraph2: true
+  IsSubGraph3: true
+  LevelID: 0
+  NodeType: 3
+  PositionX: 0
+  PositionY: 0
+  TemplateID: nodes_main_subgraph
+  Title1: ""
+SystemID: dev.snap.shaders
